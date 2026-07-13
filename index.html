@@ -1119,13 +1119,12 @@
       }
       const allVoices = window.speechSynthesis.getVoices();
       state.voices = allVoices.filter(voice => /^en[-_]/i.test(voice.lang));
-      if (!state.voices.length) state.voices = allVoices;
       const preferred = state.voices.findIndex(voice => /en-GB/i.test(voice.lang));
       if (state.voiceIndex === "") state.voiceIndex = String(preferred >= 0 ? preferred : 0);
       document.querySelectorAll(".voice-select").forEach(select => {
         select.innerHTML = state.voices.length
           ? state.voices.map((voice, index) => `<option value="${index}"${String(index) === state.voiceIndex ? " selected" : ""}>${escapeHtml(voice.name)} (${escapeHtml(voice.lang)})</option>`).join("")
-          : "<option>系统英语语音</option>";
+          : "<option>自动选择英语语音</option>";
       });
     }
 
