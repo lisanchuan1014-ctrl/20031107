@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>今日词表 - 互动发音雅思阅读</title>
+  <style>
+    :root {
+      --ink: #202522;
+      --muted: #67706a;
+      --paper: #ffffff;
+      --wash: #f4f7f4;
+      --line: #d7ded9;
+      --green: #087f67;
+      --green-dark: #075f50;
+      --green-soft: #dff4ed;
+      --yellow: #f5c451;
+      --yellow-soft: #fff4cf;
+      --red: #b84038;
+      --red-soft: #fff0ee;
+      --focus: #1463d6;
+      --shadow: 0 8px 24px rgba(25, 45, 35, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--wash);
+      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, select { font: inherit; }
+
+    button, select, input[type="text"] {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+
+    button { cursor: pointer; }
+
+    button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 3px solid rgba(20, 99, 214, 0.28);
+      outline-offset: 2px;
+    }
+
+    .app-header {
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-inner {
+      width: min(1180px, calc(100% - 32px));
+      min-height: 136px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 80px minmax(0, 1fr) auto;
+      gap: 22px;
+      align-items: center;
+      padding: 16px 0;
+    }
+
+    .source-thumb {
+      width: 80px;
+      height: 104px;
+      object-fit: cover;
+      object-position: top;
+      border: 1px solid var(--line);
+      background: white;
+    }
+
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--green-dark);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      margin-bottom: 9px;
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 750;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .header-progress {
+      min-width: 172px;
+      border-left: 1px solid var(--line);
+      padding-left: 22px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      overflow: hidden;
+      border-radius: 4px;
+      background: #e8ece9;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      background: var(--green);
+      transition: width 180ms ease;
+    }
+
+    .app-shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 20px 0 48px;
+    }
+
+    .top-controls {
+      position: sticky;
+      top: 0;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 58px;
+      padding: 8px 0;
+      background: rgba(244, 247, 244, 0.96);
+      backdrop-filter: blur(10px);
+    }
+
+    .passage-tabs {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      gap: 5px;
+      padding-bottom: 2px;
+    }
+
+    .tab-button {
+      flex: 0 0 auto;
+      min-width: 52px;
+      height: 40px;
+      padding: 0 14px;
+      color: var(--muted);
+      background: transparent;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .tab-button[aria-selected="true"] {
+      color: white;
+      background: var(--green-dark);
+      border-color: var(--green-dark);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(2, 58px);
+      height: 40px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+    }
+
+    .mode-button {
+      border: 0;
+      border-radius: 4px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .mode-button.active {
+      color: var(--green-dark);
+      background: var(--green-soft);
+    }
+
+    .passage-panel {
+      display: none;
+      background: var(--paper);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .passage-panel.active { display: block; }
+
+    .passage-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 20px;
+      align-items: end;
+      padding: 30px 34px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .passage-head h2 {
+      margin-bottom: 6px;
+      font-size: 25px;
+      line-height: 1.25;
+    }
+
+    .passage-subtitle {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .passage-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 7px;
+    }
+
+    .badge {
+      padding: 5px 8px;
+      border-radius: 4px;
+      color: #4c554f;
+      background: #eef1ef;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .reading-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      min-height: 64px;
+      padding: 10px 34px;
+      border-bottom: 1px solid var(--line);
+      background: #fafcfb;
+    }
+
+    .primary-button, .secondary-button, .submit-button {
+      min-height: 38px;
+      padding: 0 13px;
+      font-weight: 700;
+    }
+
+    .primary-button, .submit-button {
+      color: white;
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .primary-button:hover, .submit-button:hover { background: var(--green-dark); }
+
+    .secondary-button {
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    .secondary-button:hover { background: #eef3f0; }
+
+    .control-label {
+      margin-left: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .voice-select {
+      width: min(260px, 34vw);
+      height: 38px;
+      padding: 0 30px 0 10px;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    .speed-control {
+      display: grid;
+      grid-template-columns: repeat(3, 48px);
+      height: 38px;
+      padding: 2px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: white;
+    }
+
+    .speed-button {
+      border: 0;
+      border-radius: 4px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .speed-button.active {
+      color: var(--ink);
+      background: var(--yellow-soft);
+    }
+
+    .audio-status {
+      min-width: 110px;
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .reading-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 0;
+    }
+
+    .article-column { padding: 28px 34px 32px; }
+
+    .article-paragraph {
+      position: relative;
+      margin: 0 0 22px;
+      padding-left: 38px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      line-height: 1.82;
+    }
+
+    .article-paragraph:last-child { margin-bottom: 0; }
+
+    .para-label {
+      position: absolute;
+      left: 0;
+      top: 4px;
+      display: grid;
+      width: 26px;
+      height: 26px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--green-dark);
+      background: var(--green-soft);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .speak-word {
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background 100ms ease, color 100ms ease;
+    }
+
+    .speak-word:hover { background: #e7f0ff; }
+
+    .speak-word.target {
+      padding: 1px 2px;
+      color: #075f50;
+      background: var(--yellow-soft);
+      box-shadow: inset 0 -1px 0 #d49c1d;
+      font-weight: 700;
+    }
+
+    .speak-word.speaking {
+      color: white;
+      background: var(--focus);
+      box-shadow: none;
+    }
+
+    .vocab-column {
+      padding: 28px 24px;
+      border-left: 1px solid var(--line);
+      background: #fbfcfb;
+    }
+
+    .vocab-column h3 {
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+
+    .vocab-list {
+      display: grid;
+      gap: 1px;
+      max-height: 620px;
+      overflow-y: auto;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .vocab-row {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) 30px;
+      gap: 8px;
+      align-items: center;
+      min-height: 49px;
+      padding: 6px 2px;
+      border-bottom: 1px solid #e5e9e6;
+    }
+
+    .vocab-row:last-child { border-bottom: 0; }
+
+    .vocab-number {
+      color: #8a928d;
+      font-size: 11px;
+      text-align: right;
+    }
+
+    .vocab-word {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--green-dark);
+      font-size: 14px;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+
+    .vocab-meaning {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .word-audio {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-color: transparent;
+      color: var(--green-dark);
+      background: transparent;
+      font-size: 15px;
+    }
+
+    .word-audio:hover { background: var(--green-soft); }
+
+    .translation {
+      margin-top: 26px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .translation summary {
+      padding: 13px 0;
+      color: var(--green-dark);
+      cursor: pointer;
+      font-weight: 750;
+    }
+
+    .translation p {
+      margin-bottom: 13px;
+      color: #4b544f;
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .test-mode .speak-word.target {
+      padding: 0;
+      color: inherit;
+      background: transparent;
+      box-shadow: none;
+      font-weight: inherit;
+    }
+
+    .test-mode .vocab-column, .test-mode .translation { display: none; }
+    .test-mode .reading-grid { grid-template-columns: minmax(0, 1fr); }
+
+    .questions-section {
+      padding: 30px 34px 36px;
+      border-top: 8px solid var(--wash);
+    }
+
+    .section-title-row {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .section-title-row h3 {
+      margin-bottom: 0;
+      font-size: 20px;
+    }
+
+    .question-list { display: grid; gap: 12px; }
+
+    .question-item {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: white;
+    }
+
+    .question-item.correct {
+      border-color: #65a994;
+      background: #f0faf6;
+    }
+
+    .question-item.incorrect {
+      border-color: #dda59f;
+      background: var(--red-soft);
+    }
+
+    .question-prompt {
+      margin-bottom: 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      line-height: 1.55;
+      font-weight: 700;
+    }
+
+    .question-limit {
+      display: block;
+      margin: -4px 0 12px;
+      color: var(--muted);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .options { display: grid; gap: 7px; }
+
+    .option-label {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr);
+      gap: 8px;
+      align-items: start;
+      padding: 7px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .option-label:hover { background: #f1f5f2; }
+
+    .option-label input { margin-top: 4px; }
+
+    .text-answer {
+      width: min(380px, 100%);
+      height: 40px;
+      padding: 0 11px;
+      background: white;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid rgba(100, 110, 104, 0.2);
+      color: #4c554f;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .question-item.graded .feedback { display: block; }
+
+    .question-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .score-box {
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      margin-left: auto;
+      color: var(--green-dark);
+      font-weight: 800;
+    }
+
+    .app-footer {
+      padding: 22px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 20;
+      min-width: 150px;
+      max-width: calc(100% - 28px);
+      padding: 10px 14px;
+      transform: translate(-50%, 18px);
+      border-radius: 6px;
+      color: white;
+      background: rgba(25, 31, 27, 0.92);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 140ms ease, transform 140ms ease;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 900px) {
+      .header-inner { grid-template-columns: 72px minmax(0, 1fr); }
+      .source-thumb { width: 72px; height: 94px; }
+      .header-progress { grid-column: 1 / -1; padding: 0; border: 0; }
+      .reading-grid { grid-template-columns: minmax(0, 1fr); }
+      .vocab-column { border-top: 1px solid var(--line); border-left: 0; }
+      .vocab-list { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 440px; }
+      .vocab-row:nth-child(odd) { border-right: 1px solid var(--line); padding-right: 10px; }
+    }
+
+    @media (max-width: 650px) {
+      .header-inner, .app-shell { width: min(100% - 20px, 1180px); }
+      .header-inner { min-height: 112px; gap: 12px; padding: 12px 0; }
+      .source-thumb { width: 58px; height: 76px; }
+      h1 { font-size: 22px; }
+      .header-meta { gap: 5px 12px; font-size: 12px; }
+      .top-controls { align-items: stretch; }
+      .mode-switch { flex: 0 0 116px; }
+      .passage-head { grid-template-columns: minmax(0, 1fr); padding: 22px 18px 18px; }
+      .passage-head h2 { font-size: 21px; }
+      .passage-badges { justify-content: flex-start; }
+      .reading-toolbar { padding: 10px 18px; }
+      .voice-select { width: 100%; order: 5; }
+      .audio-status { width: 100%; order: 6; margin-left: 0; text-align: left; }
+      .article-column { padding: 23px 18px 26px; }
+      .article-paragraph { padding-left: 32px; font-size: 16px; line-height: 1.78; }
+      .para-label { width: 23px; height: 23px; }
+      .vocab-column { padding: 22px 18px; }
+      .vocab-list { grid-template-columns: minmax(0, 1fr); max-height: 520px; }
+      .vocab-row:nth-child(odd) { border-right: 0; padding-right: 2px; }
+      .questions-section { padding: 25px 18px 30px; }
+      .question-item { padding: 15px; }
+      .section-title-row { align-items: start; flex-direction: column; }
+      .score-box { width: 100%; margin-left: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <img class="source-thumb" src="data:image/jpeg;base64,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baWUkM2tkYYB/wC67fQ7VGW0t5JGfRakk57QbPz3qcFnFHMkqxW/ZOcqrZ+W9DFFXx/3+C+WKV8qjvEcYyq58fGqI7O7VyzX07ggjSYlGM9D07qZvQtyjIG05UjJUnrkeIpRbGNXikEyAgMrkRkawTuPW222rC6S7JmzujEFF5OGDE6xGuSPDpTWlvZbypSCCW3JWC9SOIMW0cnOBnpktVsnpbSPy79FBJKr6PnSPPehtLsu0t7LeVXWn+HX5/eveenv8q8tTmBSO/P3oElexbRRRWFArC4jwuea7ndFRluOyxZclRjHZ33+B7963aKE541kVMw5OGF31ejxE46vAGPxJzuastrAwTiRbeMY9iEKfPNbFFbZx/QitxCSJ3O8coGP0nH/ALpc8OUxCPF5pBLA845881r0Us70fJmx2xjneUJcFn6hnyvd0GcDpV2H/wAp/p/WnKKDR8ieH/yn+n9ayJuETyTStoGmZyzMy9tN9tO+O7bpjPfXR0Us4lhUuTEbhpLMfRodyTvACdznrmnIIniiWMQkBRjsqAPkM0/RSzViS4My7tnuUKGNlypGSit19xNKtwgFYFCFVhbVpEK9o6sk9dvlW7RSzrR8mPHw4B52njacTdQ0ajAyTjI67nvq2GzigkMkNny3I0llAzjw61p0UGj5E8P/AJUnkP60xbqUhVWGD3iqZ7LmziUXNzH0yiSYU491MRroRV1M2BjLHJNYao07JUUUUOwooooAooooAooooAooooAooooAooooAooooAooooAooooAooooD//Z" alt="今日词表第一页缩略图">
+      <div>
+        <p class="eyebrow">IELTS VOCABULARY PRACTICE</p>
+        <h1>今日词表 · 互动雅思阅读</h1>
+        <div class="header-meta">
+          <span>5 篇短阅读</span>
+          <span>199 个目标词</span>
+          <span>40 道雅思题</span>
+          <span>难度 A2-B1</span>
+        </div>
+      </div>
+      <div class="header-progress">
+        <div class="progress-label"><span>已完成</span><strong id="progressText">0 / 5</strong></div>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <div class="top-controls">
+      <nav class="passage-tabs" id="passageTabs" aria-label="阅读篇目"></nav>
+      <div class="mode-switch" aria-label="学习模式">
+        <button class="mode-button active" type="button" data-mode="study">学习</button>
+        <button class="mode-button" type="button" data-mode="test">测试</button>
+      </div>
+    </div>
+    <div id="passages"></div>
+    <footer class="app-footer">词表来源：我的词表-今日任务.pdf · 第 1-199 项</footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const vocabGroups = [
+      [
+        ["quickly", "迅速地"], ["system", "系统；体系"], ["idealize", "理想化"], ["passion", "激情；热爱"],
+        ["track", "追踪；记录"], ["vulnerable", "脆弱的；易受伤害的"], ["lack", "缺乏"], ["regardless", "不管；无论"],
+        ["excessive", "过度的"], ["lasting", "持久的"], ["contrary", "相反的"], ["consistent", "持续且一致的"],
+        ["realistic", "现实的；可实现的"], ["endure", "忍耐；持续"], ["prospect", "可能性；前景"], ["establish", "建立"],
+        ["seek", "寻找；谋求"], ["dive", "投入；潜水"], ["impatience", "不耐烦"], ["exploration", "探索"],
+        ["filter", "过滤；筛选"], ["loyalty", "忠诚"], ["beforehand", "预先"], ["solely", "仅仅"],
+        ["charm", "魅力"], ["willing", "愿意的"], ["desire", "渴望"], ["emotion", "情绪；感情"],
+        ["attachment", "依恋；连接物"], ["respect", "尊重"], ["activate", "激活"], ["roller", "滚轮；旱冰鞋"],
+        ["heed", "注意；听从"], ["I", "我"], ["assist", "帮助"], ["commitment", "承诺；投入"],
+        ["easily", "容易地"], ["mechanism", "机制"], ["compromise", "妥协；折中"], ["process", "过程" ]
+      ],
+      [
+        ["encounter", "遇到；遭遇"], ["independence", "独立"], ["redeem", "兑换；兑现"], ["slander", "诽谤；中伤"],
+        ["distinguish", "辨别；区分"], ["consequence", "结果；后果"], ["attract", "吸引"], ["identify", "识别；发现"],
+        ["define", "定义；界定"], ["tendency", "倾向"], ["vicious", "恶毒的；凶猛的"], ["transform", "彻底改变"],
+        ["snack", "小吃"], ["behavior", "行为"], ["admiration", "钦佩"], ["emphasize", "强调"],
+        ["weapon", "武器；手段"], ["discomfort", "不适；不安"], ["powerful", "强有力的"], ["barter", "以物易物"],
+        ["favorite", "最喜欢的"], ["engage", "使参与；吸引"], ["ultimate", "最终的"], ["candidate", "候选人；申请人"],
+        ["autumn", "秋天"], ["psychology", "心理学"], ["benefit", "好处；使受益"], ["harsh", "严厉的；恶劣的"],
+        ["harm", "伤害"], ["discourage", "使灰心；劝阻"], ["kindness", "善良；友好行为"], ["dispatch", "派遣；发送"],
+        ["first", "第一；首先"], ["security", "安全；安保"], ["wave", "波浪；挥手；一阵"], ["ready", "准备好的"],
+        ["mist", "薄雾"], ["reveal", "揭示"], ["core", "核心"], ["appreciate", "欣赏；感激；理解"]
+      ],
+      [
+        ["myriad", "无数的；大量"], ["positive", "积极的；正面的"], ["react", "作出反应"], ["partial", "部分的；不完整的"],
+        ["department", "部门；系"], ["interpret", "解释；理解"], ["potential", "潜力；潜在的"], ["disadvantage", "不利因素"],
+        ["disdain", "鄙视"], ["assess", "评估"], ["likely", "可能的"], ["root", "根源；根"],
+        ["overestimate", "高估"], ["theme", "主题"], ["appeal", "吸引力；呼吁"], ["jobless", "失业的"],
+        ["acknowledgment", "承认；致谢"], ["final", "最终的"], ["soften", "缓和；变柔和"], ["outlay", "开支"],
+        ["setting", "环境；背景"], ["reverse", "反转；撤销"], ["critical", "至关重要的；批判的"], ["gate", "大门；登机口"],
+        ["supplementary", "补充的"], ["romantic", "浪漫的；不切实际的"], ["kid", "孩子"], ["professor", "教授"],
+        ["technique", "技术；方法"], ["parlor", "客厅；店堂"], ["curious", "好奇的"], ["utilize", "利用"],
+        ["response", "回应；反应"], ["acknowledge", "承认；感谢"], ["intensity", "强烈程度；强度"], ["protectionism", "贸易保护主义"],
+        ["rake", "耙子"], ["unavoidable", "不可避免的"], ["grocery", "食品杂货店"], ["effective", "有效的"]
+      ],
+      [
+        ["shift", "转变；移动"], ["Paris", "巴黎"], ["extend", "延长；扩大"], ["fixture", "固定存在的人或物"],
+        ["closedown", "停业；倒闭"], ["regularly", "经常地；有规律地"], ["pile", "一堆"], ["intense", "强烈的"],
+        ["assume", "假设；认为"], ["opportunity", "机会"], ["integrity", "正直；完整性"], ["resolution", "决心；解决方案"],
+        ["dummy", "人体模型；仿制品"], ["partner", "搭档；伴侣"], ["seaside", "海边"], ["skin", "皮肤；外层"],
+        ["respond", "回应"], ["overlook", "忽视；俯瞰"], ["counsel", "建议；劝告"], ["err", "犯错"],
+        ["reduce", "减少"], ["forever", "永远"], ["comfort", "安慰；舒适"], ["ridiculous", "荒谬的"],
+        ["downward", "向下的；下降的"], ["discriminate", "区别对待；歧视"], ["approach", "方法；接近"], ["view", "观点；景色"],
+        ["interpretation", "解释；理解"], ["emotional", "情绪上的"], ["mental", "心理的；精神的"], ["groan", "呻吟；抱怨"],
+        ["event", "事件；活动"], ["barber", "理发师"], ["heroine", "女英雄；女主角"], ["trigger", "诱因；引发"],
+        ["professional", "专业的；专业人士"], ["chilly", "寒冷的；冷淡的"], ["decided", "决定了；明显的"], ["expression", "表情；表达"]
+      ],
+      [
+        ["needy", "贫困的；需要帮助的"], ["examine", "检查；研究"], ["connection", "联系"], ["dominate", "支配；占据主导"],
+        ["shopping", "购物"], ["grateful", "感激的"], ["integrate", "结合；融入"], ["promote", "促进；推广"],
+        ["struggle", "努力；挣扎"], ["resentment", "怨恨"], ["grant", "拨款；准予"], ["recognize", "认出；承认；意识到"],
+        ["frustration", "挫折；沮丧"], ["western", "西方的"], ["gnaw", "啃；咬"], ["rather", "宁愿；相当；反而"],
+        ["via", "通过；经由"], ["underestimate", "低估"], ["long-term", "长期的"], ["scholar", "学者"],
+        ["perform", "执行；表演"], ["sincere", "真诚的"], ["niece", "侄女；外甥女"], ["necessarily", "必然地；必要地"],
+        ["formation", "形成"], ["ideal", "理想的；理想"], ["jealous", "嫉妒的"], ["quality", "质量；优质的"],
+        ["reaction", "反应"], ["discount", "折扣"], ["scrub", "擦洗"], ["severe", "严重的；严厉的"],
+        ["rapid", "迅速的"], ["lens", "镜片；视角"], ["maintain", "维持；维护"], ["capitalize", "利用；资本化"],
+        ["determine", "决定；确定"], ["stress", "压力；强调"], ["alternative", "替代方案；可供选择的"]
+      ]
+    ];
+
+    const passageData = [
+      {
+        title: "Why New Friendships Need Time",
+        subtitle: "人际关系与沟通",
+        range: "词表 1-40",
+        paragraphs: [
+          "People may quickly idealize someone they meet online. A social system can turn a shared passion into a strong attachment. Users can track every message and feel vulnerable when a reply is late. They may lack facts, but emotion grows regardless. Excessive attention can feel exciting, yet it does not always create a lasting friendship.",
+          "This is contrary to a common belief. A healthy bond needs consistent contact and realistic expectations. It must endure small disagreements. Before people dive into a new relationship, they should consider the prospect calmly. They can seek common interests, but impatience may end the exploration too soon.",
+          "Good communication begins with a filter: pause before sending a harsh message. Loyalty is not proved beforehand or shown solely through constant contact. Charm can attract people, but both friends must be willing to state what they desire. They should name each emotion and respect personal space.",
+          "One school tried to establish a friendship club at a roller center. Students activate a simple support system: one person listens, and another can assist. The teacher asks them to heed one rule: 'I speak honestly, but kindly.' The club shows that commitment is not made easily. It is a process with a clear mechanism: listen, explain, and compromise."
+        ],
+        translations: [
+          "人们可能会迅速把网上认识的人理想化。社交系统可以把共同爱好变成强烈的依恋。用户会追踪每一条消息，并在回复迟到时感到脆弱。他们也许缺少事实，但情绪仍会增长。过度关注可能令人兴奋，却不一定能带来长久的友谊。",
+          "这与一种常见看法相反。健康的关系需要持续的联系和现实的期待，也必须经得住小分歧。在投入一段新关系前，人们应冷静考虑它的可能性。他们可以寻找共同兴趣，但不耐烦可能会让探索过早结束。",
+          "良好的沟通从一个过滤步骤开始：发送尖锐信息前先停一下。忠诚无法预先证明，也不能仅靠不停联系来表现。魅力可以吸引人，但双方都应愿意说出自己的愿望。他们应说清每种情绪并尊重私人空间。",
+          "一所学校在旱冰中心成立了友谊俱乐部。学生启动了一套简单的互助机制：一个人倾听，另一个人提供帮助。老师要求大家注意一条规则：‘我要诚实但友善地说话。’俱乐部说明，承诺并不容易形成。它是一个有清晰机制的过程：倾听、解释和折中。"
+        ],
+        questions: [
+          { type: "choice", prompt: "What is the main message of the passage?", options: { A: "Online friendships are always unsafe.", B: "Healthy friendships need time and clear communication.", C: "People should stop using social systems.", D: "Charm is the best sign of loyalty." }, answer: "B", explain: "文章反复强调现实期待、沟通、尊重和时间，因此选 B。" },
+          { type: "choice", prompt: "Why does the writer suggest using a 'filter' before sending a message?", options: { A: "To hide every emotion", B: "To make messages longer", C: "To avoid sending a harsh reply too quickly", D: "To prove loyalty beforehand" }, answer: "C", explain: "第三段把 filter 解释为发送尖锐信息前先停一下。" },
+          { type: "tfng", prompt: "Excessive online attention always creates a lasting friendship.", answer: "FALSE", explain: "第一段明确说 excessive attention 并不总能创造 lasting friendship。" },
+          { type: "tfng", prompt: "The passage says that constant contact is enough to prove loyalty.", answer: "FALSE", explain: "第三段说 loyalty 不能 solely 通过不断联系来证明。" },
+          { type: "tfng", prompt: "The friendship club meets every Tuesday evening.", answer: "NOT GIVEN", explain: "文章没有说明俱乐部每周哪一天活动。" },
+          { type: "text", prompt: "Good communication begins with a ________.", limit: "ONE WORD ONLY", accepted: ["filter"], answer: "filter", explain: "原文：Good communication begins with a filter." },
+          { type: "text", prompt: "The final step in the club's mechanism is to ________.", limit: "ONE WORD ONLY", accepted: ["compromise"], answer: "compromise", explain: "最后一句给出的顺序是 listen, explain, and compromise。" },
+          { type: "text", prompt: "Commitment is described as a ________, not a quick act.", limit: "ONE WORD ONLY", accepted: ["process"], answer: "process", explain: "原文：It is a process with a clear mechanism." }
+        ]
+      },
+      {
+        title: "An Autumn Market With a Social Goal",
+        subtitle: "社区活动与就业",
+        range: "词表 41-80",
+        paragraphs: [
+          "Last autumn, a town opened a weekend market to help young adults gain independence. At the gate, visitors received one token for every snack or useful item they brought. They could barter, or redeem tokens for a favorite product. The market began in mist, but a warm wave of visitors soon arrived.",
+          "The first purpose was to encourage kind behavior, not only trade. Volunteers tried to engage shy visitors and identify anyone who felt discomfort. A psychology student noticed a tendency to show admiration for powerful sellers. She helped define kindness as an action that reduces another person's discomfort. Staff emphasize that harsh words can harm confidence. Slander can become a vicious weapon, and its consequence may be serious.",
+          "The market also aimed to transform attitudes toward job candidates. Each candidate had a table to reveal a skill at the core of their experience. One could distinguish local plants; another could dispatch bicycle orders. A third used a powerful story to attract customers. The market did not discourage mistakes. Volunteers offered kindness and showed the ultimate benefit: confidence.",
+          "Security workers were ready to help when large groups met. If visitors encounter conflict, they are asked to appreciate both sides. The rules protect everyone from harm and give each person equal respect. This approach revealed that the market's charm came from its people, not simply its products."
+        ],
+        translations: [
+          "去年秋天，一座小镇开办了周末市场，帮助年轻人获得独立。在入口处，访客每带来一份小吃或有用物品，就会得到一枚代币。他们可以以物易物，也可以用代币兑换喜欢的商品。市场在薄雾中开始，但很快迎来了一大批热情访客。",
+          "市场的首要目的不是交易，而是鼓励友善行为。志愿者让害羞的访客参与进来，并找出感到不安的人。一名心理学学生注意到，人们容易钦佩有影响力的卖家。她把善意定义为减少他人不适的行动。工作人员强调，严厉的话会伤害自信；诽谤可能成为恶毒的武器，并造成严重后果。",
+          "市场还希望改变人们对求职者的态度。每位求职者都有一张桌子，用来展示其经验中的核心技能。有人能辨认本地植物，有人能发送自行车订单，还有人用有感染力的故事吸引顾客。市场不打击错误，志愿者以善意提供帮助，并让大家看到最终的好处：自信。",
+          "人群聚集时，安保人员已经做好准备。如果访客发生冲突，他们会被要求理解双方。规则保护所有人免受伤害，并给予每个人同等尊重。这种做法说明，市场的魅力来自人，而不只是商品。"
+        ],
+        questions: [
+          { type: "choice", prompt: "Why was the weekend market created?", options: { A: "To sell only expensive food", B: "To support independence and kind behavior", C: "To replace every local shop", D: "To study autumn weather" }, answer: "B", explain: "第一段和第二段分别说明市场帮助 independence，并鼓励 kind behavior。" },
+          { type: "choice", prompt: "How could visitors get a favorite product?", options: { A: "By winning a race", B: "By asking security workers", C: "By redeeming tokens", D: "By sending a bicycle order" }, answer: "C", explain: "第一段说访客可以 redeem tokens for a favorite product。" },
+          { type: "tfng", prompt: "The market was intended to help young adults become more independent.", answer: "TRUE", explain: "第一句直接说明其目的之一是帮助年轻人 gain independence。" },
+          { type: "tfng", prompt: "The psychology student believed slander caused no real harm.", answer: "FALSE", explain: "文章说 slander 是 vicious weapon，后果可能严重。" },
+          { type: "tfng", prompt: "All visitors had to pay an entrance fee.", answer: "NOT GIVEN", explain: "文中只说入口处发放代币，没有提到入场费。" },
+          { type: "text", prompt: "A student of ________ observed how visitors treated sellers.", limit: "ONE WORD ONLY", accepted: ["psychology"], answer: "psychology", explain: "原文为 A psychology student。" },
+          { type: "text", prompt: "Each job ________ was given a table to show a skill.", limit: "ONE WORD ONLY", accepted: ["candidate"], answer: "candidate", explain: "原文：Each candidate had a table to reveal a skill。" },
+          { type: "text", prompt: "The ultimate benefit of the market was greater ________.", limit: "ONE WORD ONLY", accepted: ["confidence"], answer: "confidence", explain: "第三段最后明确指出 ultimate benefit 是 confidence。" }
+        ]
+      },
+      {
+        title: "Can a Small Grocery Revive a Street?",
+        subtitle: "城市更新与商业研究",
+        range: "词表 81-120",
+        paragraphs: [
+          "A university department asked a professor and her students to assess an empty grocery store. The setting was a former beauty parlor near the station gate. It had been empty since its owner became jobless. The building had potential, but broken windows and a high repair outlay were a clear disadvantage.",
+          "Students produced myriad ideas. One group proposed a romantic cafe theme; another wanted a supplementary classroom. A curious kid suggested selling garden tools, including a rake. The professor gave a positive response but warned them not to overestimate demand. A partial survey was likely to mislead them, so they had to interpret more data and find the root cause of the street's decline.",
+          "The final plan was a low-cost grocery and learning space. It would utilize local food and teach an effective technique for reducing waste. Customers could return jars and receive an acknowledgment. The shop would also acknowledge volunteers. To test its appeal, the students showed the plan to residents and watched how they might react.",
+          "Some residents showed disdain, while others saw a critical benefit. The intensity of the debate forced the team to reverse one rule. Imported foods were not banned, because the professor explained that total protectionism could raise prices. Some change was unavoidable, but careful research could soften its effects."
+        ],
+        translations: [
+          "大学的一个系请一名教授和学生评估一家空置的杂货店。店址原来是车站大门附近的美容院。店主失业后，这里一直空着。建筑有潜力，但窗户破损且维修开支很高，这是明显的不利因素。",
+          "学生提出了许多想法。一组建议采用浪漫咖啡馆主题，另一组想设置补充课堂。一个好奇的孩子建议销售园艺工具，包括耙子。教授给出了积极回应，但提醒他们不要高估需求。只做部分调查很可能误导判断，所以他们必须解释更多数据并找到街道衰退的根源。",
+          "最终方案是一家低价杂货店和学习空间。它将利用本地食品，并教授减少浪费的有效方法。顾客退回玻璃罐可以获得确认，商店也会感谢志愿者。为了测试吸引力，学生把方案展示给居民，并观察他们可能如何反应。",
+          "有些居民表示不屑，另一些人则看到了重要好处。激烈的讨论迫使团队撤销一条规则。进口食品不会被禁止，因为教授解释说，全面贸易保护主义可能推高价格。有些变化不可避免，但细致研究可以减轻其影响。"
+        ],
+        questions: [
+          { type: "choice", prompt: "What was the students' first task?", options: { A: "To open a cafe immediately", B: "To assess an empty grocery store", C: "To build a new station gate", D: "To find work for the former owner" }, answer: "B", explain: "第一段说明教授和学生的任务是 assess an empty grocery store。" },
+          { type: "choice", prompt: "What had the building been used as before?", options: { A: "A classroom", B: "A garden shop", C: "A beauty parlor", D: "A university department" }, answer: "C", explain: "原文说 setting was a former beauty parlor。" },
+          { type: "tfng", prompt: "The professor believed a partial survey would provide enough evidence.", answer: "FALSE", explain: "第二段说 partial survey was likely to mislead them。" },
+          { type: "tfng", prompt: "The final plan allowed the grocery to sell imported food.", answer: "TRUE", explain: "最后一段明确说 Imported foods were not banned。" },
+          { type: "tfng", prompt: "The new grocery opened exactly three months after the study.", answer: "NOT GIVEN", explain: "文章只介绍方案，没有给出开业时间。" },
+          { type: "text", prompt: "The high repair ________ was a disadvantage.", limit: "ONE WORD ONLY", accepted: ["outlay"], answer: "outlay", explain: "第一段使用 high repair outlay 表示高额维修开支。" },
+          { type: "text", prompt: "Total ________ might cause prices to rise.", limit: "ONE WORD ONLY", accepted: ["protectionism"], answer: "protectionism", explain: "最后一段说 total protectionism could raise prices。" },
+          { type: "text", prompt: "The passage describes some change as ________.", limit: "ONE WORD ONLY", accepted: ["unavoidable"], answer: "unavoidable", explain: "原文：Some change was unavoidable。" }
+        ]
+      },
+      {
+        title: "The Barber Who Helped Save a Theater",
+        subtitle: "社区文化与公共决策",
+        range: "词表 121-160",
+        paragraphs: [
+          "A barber named Leo had been a fixture in a seaside town for twenty years. His partner, Mina, had trained in Paris. One chilly morning, they heard that the old theater faced closedown. The news caused a downward shift in the town's mood. Many residents began to assume the building would be lost forever.",
+          "The theater had given comfort to several generations. Children regularly watched plays there. In the lobby, a dummy wore the coat of a local heroine, and a pile of old programs showed the building's history. One poster showed a face with a strong emotional expression. Leo's interpretation was simple: losing the theater would damage the town's mental health.",
+          "Some officials called this view ridiculous. They said intense rain had damaged the building's outer skin, and visitors often groan about the cold seats. Leo did not overlook these facts. He asked for professional counsel and accepted that volunteers might err. However, he believed a careful approach could reduce costs without lowering safety or integrity.",
+          "At a public event, residents had an opportunity to respond. Leo offered a resolution: extend the repair period, invite skilled volunteers, and keep ticket prices fair. The plan would not discriminate between rich and poor families. A child's drawing became the trigger for a decided change in public opinion. The council accepted the plan, and the theater remained open."
+        ],
+        translations: [
+          "理发师利奥在一个海滨小镇生活了二十年，是当地固定而熟悉的人物。他的搭档米娜曾在巴黎受训。一个寒冷的早晨，他们听说老剧院面临停业。消息让小镇情绪低落，许多居民开始认为这座建筑会永远消失。",
+          "这座剧院给几代人带来过安慰，孩子们经常在那里看戏。大厅里，一个人体模型穿着本地女英雄的外套，一堆旧节目单展示着建筑的历史。一张海报上的面孔带着强烈的情感表情。利奥的理解很简单：失去剧院会损害小镇居民的心理健康。",
+          "一些官员认为这种观点很荒谬。他们说强降雨损坏了建筑外层，访客也常抱怨冰冷的座椅。利奥没有忽略这些事实。他寻求专业建议，也承认志愿者可能犯错。不过，他相信谨慎的方法可以降低成本，同时不牺牲安全和诚信。",
+          "在一次公共活动中，居民获得了回应的机会。利奥提出解决办法：延长维修期、邀请熟练志愿者并保持票价公平。方案不会区别对待富裕和贫困家庭。一幅孩子的画成为公众态度明显转变的诱因。议会接受了方案，剧院得以继续开放。"
+        ],
+        questions: [
+          { type: "choice", prompt: "What caused a downward shift in the town's mood?", options: { A: "Mina returned from Paris.", B: "The theater might close.", C: "The barber increased his prices.", D: "A local play was cancelled." }, answer: "B", explain: "第一段说 old theater faced closedown，这个消息使小镇情绪低落。" },
+          { type: "choice", prompt: "Why was the theater important to Leo?", options: { A: "It supported the town's cultural and mental life.", B: "It provided free barber training.", C: "It was the newest building in town.", D: "It belonged to his partner." }, answer: "A", explain: "第二段强调剧院带来 comfort，并与 mental health 有关。" },
+          { type: "tfng", prompt: "Mina had received training in Paris.", answer: "TRUE", explain: "第一段明确说 Mina had trained in Paris。" },
+          { type: "tfng", prompt: "Leo ignored the physical damage to the theater.", answer: "FALSE", explain: "第三段明确说 Leo did not overlook these facts。" },
+          { type: "tfng", prompt: "The child's drawing was sold to pay for repairs.", answer: "NOT GIVEN", explain: "画作改变了公众意见，但文中没有说它被出售。" },
+          { type: "text", prompt: "Leo believed the theater supported the town's ________.", limit: "NO MORE THAN TWO WORDS", accepted: ["mental health"], answer: "mental health", explain: "第二段末尾直接提到 the town's mental health。" },
+          { type: "text", prompt: "Leo's ________ included extending the repair period.", limit: "ONE WORD ONLY", accepted: ["resolution"], answer: "resolution", explain: "第四段：Leo offered a resolution。" },
+          { type: "text", prompt: "Costs could be reduced without lowering safety or ________.", limit: "ONE WORD ONLY", accepted: ["integrity"], answer: "integrity", explain: "第三段末尾使用 safety or integrity。" }
+        ]
+      },
+      {
+        title: "A Better Community Food Center",
+        subtitle: "社会研究与公共服务",
+        range: "词表 161-199",
+        paragraphs: [
+          "Mei, a young scholar, received a grant to examine a community food center. The center served needy families, but visitor numbers were falling. Her niece joined her for one day of shopping. Together, they saw a connection between the building and people's reaction. Warning signs dominate the entrance, so some visitors struggle with shame, resentment, and frustration. Staff did not always recognize these feelings.",
+          "Mei proposed to integrate a small shop with cooking classes and promote quality food. A western supermarket was not necessarily the ideal model. Some local shopkeepers felt jealous of the grant, but Mei gave a sincere reply. She wanted the center to perform a public service, not take customers away. The formation of trust would take time.",
+          "Looking through a public health lens, Mei found severe hygiene problems. Mice could gnaw open bags; workers had to scrub shelves; and rapid changes in temperature damaged food. To maintain quality, staff used a checklist and reported problems via a phone app. They offered a discount on food near its date and learned to capitalize on quiet hours for cleaning.",
+          "Mei warned the team not to underestimate the long-term work. Stress could determine how staff spoke to visitors. She preferred an alternative approach: rather than control people, give them clear choices. Mei was grateful for sincere criticism. Over time, the center became cleaner, calmer, and more welcoming."
+        ],
+        translations: [
+          "年轻学者梅获得了一笔拨款，用来研究一家社区食品中心。中心服务贫困家庭，但访客数量正在下降。她的外甥女陪她进行了一天的购物调查。她们发现，建筑环境与人们的反应之间存在联系。警告牌占据入口的主导位置，因此一些访客会与羞耻、怨恨和挫败感斗争。工作人员并不总能意识到这些感受。",
+          "梅建议把小商店与烹饪课程结合起来，并推广优质食品。西式超市不一定是理想模式。一些本地店主嫉妒这笔拨款，但梅作出了真诚回应。她希望中心履行公共服务，而不是抢走顾客。信任的形成需要时间。",
+          "从公共卫生角度看，梅发现了严重的卫生问题。老鼠会啃开袋子，工作人员必须擦洗货架，温度的快速变化也会损坏食物。为了保持质量，员工使用检查表，并通过手机应用报告问题。他们给临近日期的食品打折，并学会利用安静时段进行清洁。",
+          "梅提醒团队不要低估长期工作。压力会决定员工与访客说话的方式。她更喜欢另一种方法：与其控制人们，不如给他们清晰选择。梅感激真诚的批评。随着时间推移，中心变得更干净、更平静，也更友好。"
+        ],
+        questions: [
+          { type: "choice", prompt: "Why did Mei examine the food center?", options: { A: "To turn it into a western supermarket", B: "To understand why visitor numbers were falling", C: "To find a job for her niece", D: "To close the center quickly" }, answer: "B", explain: "第一段交代中心访客减少，梅的研究围绕这一问题展开。" },
+          { type: "choice", prompt: "What hygiene problem did Mei find?", options: { A: "The phone app was too slow.", B: "The center had no warning signs.", C: "Mice could gnaw open food bags.", D: "Customers refused every discount." }, answer: "C", explain: "第三段明确提到 Mice could gnaw open bags。" },
+          { type: "tfng", prompt: "Mei believed a western supermarket was necessarily the ideal model.", answer: "FALSE", explain: "第二段说 western supermarket was not necessarily the ideal model。" },
+          { type: "tfng", prompt: "Mei intended to use the grant to take customers from local shops.", answer: "FALSE", explain: "她明确说目标是 public service, not take customers away。" },
+          { type: "tfng", prompt: "Mei's niece later became the manager of the center.", answer: "NOT GIVEN", explain: "文章只说 niece 参加了一天的购物调查，没有说明她后来成为经理。" },
+          { type: "text", prompt: "Mei examined hygiene through a public health ________.", limit: "ONE WORD ONLY", accepted: ["lens"], answer: "lens", explain: "第三段开头：Looking through a public health lens。" },
+          { type: "text", prompt: "The team was warned not to underestimate the ________ work.", limit: "ONE WORD ONLY", accepted: ["long-term", "long term"], answer: "long-term", explain: "第四段明确使用 long-term work。" },
+          { type: "text", prompt: "Mei preferred an ________ approach that gave people choices.", limit: "ONE WORD ONLY", accepted: ["alternative"], answer: "alternative", explain: "原文：She preferred an alternative approach。" }
+        ]
+      }
+    ];
+
+    const state = {
+      current: 0,
+      rate: 0.85,
+      voices: [],
+      voiceIndex: "",
+      speaking: false,
+      paused: false,
+      activeWord: null,
+      completed: new Set()
+    };
+
+    const tabsEl = document.getElementById("passageTabs");
+    const passagesEl = document.getElementById("passages");
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>'"]/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", "\"": "&quot;"
+      })[char]);
+    }
+
+    function normalizeWord(word) {
+      return word.toLowerCase().replace(/[’']/g, "'");
+    }
+
+    function renderSpeakable(text, targets) {
+      const targetSet = new Set(targets.map(item => normalizeWord(item[0])));
+      const regex = /([A-Za-z]+(?:[-'][A-Za-z]+)*)/g;
+      let last = 0;
+      let html = "";
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        html += escapeHtml(text.slice(last, match.index));
+        const word = match[0];
+        const isTarget = targetSet.has(normalizeWord(word));
+        html += `<span class="speak-word${isTarget ? " target" : ""}" data-word="${escapeHtml(word)}">${escapeHtml(word)}</span>`;
+        last = regex.lastIndex;
+      }
+      html += escapeHtml(text.slice(last));
+      return html;
+    }
+
+    function questionOptions(question, groupName) {
+      const options = question.type === "tfng"
+        ? { "TRUE": "TRUE", "FALSE": "FALSE", "NOT GIVEN": "NOT GIVEN" }
+        : question.options;
+      return `<div class="options">${Object.entries(options).map(([key, value]) => `
+        <label class="option-label">
+          <input type="radio" name="${groupName}" value="${escapeHtml(key)}">
+          <span><strong>${escapeHtml(key)}</strong>${key === value ? "" : `. ${escapeHtml(value)}`}</span>
+        </label>`).join("")}</div>`;
+    }
+
+    function renderQuestion(question, passageIndex, questionIndex) {
+      const globalNumber = passageIndex * 8 + questionIndex + 1;
+      const input = question.type === "text"
+        ? `<span class="question-limit">${escapeHtml(question.limit)}</span><input class="text-answer" type="text" autocomplete="off" aria-label="第 ${globalNumber} 题答案">`
+        : questionOptions(question, `p${passageIndex}q${questionIndex}`);
+      return `
+        <div class="question-item" data-question="${questionIndex}">
+          <div class="question-prompt">${globalNumber}. ${escapeHtml(question.prompt)}</div>
+          ${input}
+          <div class="feedback"><strong>答案：${escapeHtml(question.answer)}</strong><br>${escapeHtml(question.explain)}</div>
+        </div>`;
+    }
+
+    function renderPassage(passage, index) {
+      const targets = vocabGroups[index];
+      const firstNumber = index * 40 + 1;
+      return `
+        <section class="passage-panel${index === 0 ? " active" : ""}" data-passage="${index}" aria-labelledby="passage-title-${index}">
+          <div class="passage-head">
+            <div>
+              <p class="eyebrow">READING PASSAGE ${index + 1}</p>
+              <h2 id="passage-title-${index}">${escapeHtml(passage.title)}</h2>
+              <p class="passage-subtitle">${escapeHtml(passage.subtitle)}</p>
+            </div>
+            <div class="passage-badges">
+              <span class="badge">${escapeHtml(passage.range)}</span>
+              <span class="badge">${passage.paragraphs.length} 段</span>
+              <span class="badge">8 题</span>
+            </div>
+          </div>
+          <div class="reading-toolbar">
+            <button class="primary-button play-passage" type="button" data-action="play">▶ 朗读全文</button>
+            <button class="secondary-button stop-audio" type="button" title="停止朗读">■ 停止</button>
+            <span class="control-label">语音</span>
+            <select class="voice-select" aria-label="英语语音"></select>
+            <span class="control-label">语速</span>
+            <div class="speed-control" aria-label="朗读语速">
+              <button class="speed-button active" type="button" data-rate="0.85">慢</button>
+              <button class="speed-button" type="button" data-rate="1">正常</button>
+              <button class="speed-button" type="button" data-rate="1.15">快</button>
+            </div>
+            <span class="audio-status" aria-live="polite">准备就绪</span>
+          </div>
+          <div class="reading-grid">
+            <article class="article-column">
+              <div class="article-text">${passage.paragraphs.map((paragraph, paraIndex) => `
+                <p class="article-paragraph"><span class="para-label">${String.fromCharCode(65 + paraIndex)}</span>${renderSpeakable(paragraph, targets)}</p>`).join("")}
+              </div>
+              <details class="translation">
+                <summary>中文对照</summary>
+                ${passage.translations.map((translation, paraIndex) => `<p><strong>${String.fromCharCode(65 + paraIndex)}.</strong> ${escapeHtml(translation)}</p>`).join("")}
+              </details>
+            </article>
+            <aside class="vocab-column">
+              <h3>本篇目标词（${targets.length}）</h3>
+              <div class="vocab-list">${targets.map((item, itemIndex) => `
+                <div class="vocab-row">
+                  <span class="vocab-number">${firstNumber + itemIndex}</span>
+                  <span><span class="vocab-word">${escapeHtml(item[0])}</span><span class="vocab-meaning">${escapeHtml(item[1])}</span></span>
+                  <button class="word-audio" type="button" data-speak="${escapeHtml(item[0])}" title="朗读 ${escapeHtml(item[0])}" aria-label="朗读 ${escapeHtml(item[0])}">🔊</button>
+                </div>`).join("")}</div>
+            </aside>
+          </div>
+          <section class="questions-section" aria-labelledby="questions-title-${index}">
+            <div class="section-title-row">
+              <div>
+                <p class="eyebrow">IELTS-STYLE QUESTIONS</p>
+                <h3 id="questions-title-${index}">阅读测试</h3>
+              </div>
+              <span class="badge">Questions ${index * 8 + 1}-${index * 8 + 8}</span>
+            </div>
+            <div class="question-list">${passage.questions.map((question, questionIndex) => renderQuestion(question, index, questionIndex)).join("")}</div>
+            <div class="question-actions">
+              <button class="submit-button grade-passage" type="button">提交本篇</button>
+              <button class="secondary-button reset-passage" type="button">清空答案</button>
+              <div class="score-box" aria-live="polite">尚未提交</div>
+            </div>
+          </section>
+        </section>`;
+    }
+
+    function buildApp() {
+      tabsEl.innerHTML = passageData.map((passage, index) => `
+        <button class="tab-button" type="button" role="tab" aria-selected="${index === 0}" data-tab="${index}">Passage ${index + 1}</button>`).join("");
+      passagesEl.innerHTML = passageData.map(renderPassage).join("");
+      populateVoices();
+    }
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1200);
+    }
+
+    function updateAudioStatus(message) {
+      document.querySelectorAll(".audio-status").forEach(el => { el.textContent = message; });
+    }
+
+    function stopSpeech() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      state.speaking = false;
+      state.paused = false;
+      if (state.activeWord) state.activeWord.classList.remove("speaking");
+      state.activeWord = null;
+      document.querySelectorAll(".play-passage").forEach(button => {
+        button.textContent = "▶ 朗读全文";
+        button.dataset.action = "play";
+      });
+      updateAudioStatus("准备就绪");
+    }
+
+    function selectedVoice() {
+      const index = Number(state.voiceIndex);
+      return Number.isInteger(index) && state.voices[index] ? state.voices[index] : state.voices[0] || null;
+    }
+
+    function speak(text, wordElement = null) {
+      if (!("speechSynthesis" in window)) {
+        showToast("当前浏览器不支持语音朗读");
+        return;
+      }
+      stopSpeech();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-GB";
+      utterance.rate = state.rate;
+      const voice = selectedVoice();
+      if (voice) utterance.voice = voice;
+      state.speaking = true;
+      state.activeWord = wordElement;
+      if (wordElement) wordElement.classList.add("speaking");
+      updateAudioStatus(wordElement ? text : "正在朗读");
+      utterance.onend = () => stopSpeech();
+      utterance.onerror = () => {
+        stopSpeech();
+        showToast("朗读未能启动，请换一个浏览器语音");
+      };
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function playCurrentPassage(button) {
+      if (!("speechSynthesis" in window)) {
+        showToast("当前浏览器不支持语音朗读");
+        return;
+      }
+      if (state.speaking && state.paused) {
+        window.speechSynthesis.resume();
+        state.paused = false;
+        button.textContent = "⏸ 暂停";
+        button.dataset.action = "pause";
+        updateAudioStatus("正在朗读");
+        return;
+      }
+      if (state.speaking) {
+        window.speechSynthesis.pause();
+        state.paused = true;
+        button.textContent = "▶ 继续";
+        button.dataset.action = "resume";
+        updateAudioStatus("已暂停");
+        return;
+      }
+      const text = passageData[state.current].paragraphs.join(" ");
+      speak(text);
+      button.textContent = "⏸ 暂停";
+      button.dataset.action = "pause";
+    }
+
+    function populateVoices() {
+      if (!("speechSynthesis" in window)) {
+        document.querySelectorAll(".play-passage, .stop-audio, .word-audio, .voice-select").forEach(el => { el.disabled = true; });
+        updateAudioStatus("语音不可用");
+        return;
+      }
+      const allVoices = window.speechSynthesis.getVoices();
+      state.voices = allVoices.filter(voice => /^en[-_]/i.test(voice.lang));
+      if (!state.voices.length) state.voices = allVoices;
+      const preferred = state.voices.findIndex(voice => /en-GB/i.test(voice.lang));
+      if (state.voiceIndex === "") state.voiceIndex = String(preferred >= 0 ? preferred : 0);
+      document.querySelectorAll(".voice-select").forEach(select => {
+        select.innerHTML = state.voices.length
+          ? state.voices.map((voice, index) => `<option value="${index}"${String(index) === state.voiceIndex ? " selected" : ""}>${escapeHtml(voice.name)} (${escapeHtml(voice.lang)})</option>`).join("")
+          : "<option>系统英语语音</option>";
+      });
+    }
+
+    function switchPassage(index) {
+      stopSpeech();
+      state.current = index;
+      document.querySelectorAll(".tab-button").forEach((tab, tabIndex) => {
+        tab.setAttribute("aria-selected", String(tabIndex === index));
+      });
+      document.querySelectorAll(".passage-panel").forEach((panel, panelIndex) => {
+        panel.classList.toggle("active", panelIndex === index);
+      });
+      window.scrollTo({ top: document.querySelector(".top-controls").offsetTop, behavior: "smooth" });
+    }
+
+    function normalizedAnswer(value) {
+      return value.trim().toLowerCase().replace(/[.,!?;:]+$/g, "").replace(/\s+/g, " ");
+    }
+
+    function gradePassage(panel) {
+      const passageIndex = Number(panel.dataset.passage);
+      const questions = passageData[passageIndex].questions;
+      let score = 0;
+      panel.querySelectorAll(".question-item").forEach((item, questionIndex) => {
+        const question = questions[questionIndex];
+        let correct = false;
+        if (question.type === "text") {
+          const value = normalizedAnswer(item.querySelector(".text-answer").value);
+          correct = question.accepted.some(answer => normalizedAnswer(answer) === value);
+        } else {
+          const checked = item.querySelector("input[type='radio']:checked");
+          correct = Boolean(checked && checked.value === question.answer);
+        }
+        item.classList.remove("correct", "incorrect");
+        item.classList.add("graded", correct ? "correct" : "incorrect");
+        if (correct) score += 1;
+      });
+      panel.querySelector(".score-box").textContent = `本篇得分：${score} / ${questions.length}`;
+      state.completed.add(passageIndex);
+      updateProgress();
+      showToast(`Passage ${passageIndex + 1}：${score} / ${questions.length}`);
+    }
+
+    function resetPassage(panel) {
+      panel.querySelectorAll("input[type='radio'], input[type='text']").forEach(input => {
+        if (input.type === "radio") input.checked = false;
+        else input.value = "";
+      });
+      panel.querySelectorAll(".question-item").forEach(item => item.classList.remove("graded", "correct", "incorrect"));
+      panel.querySelector(".score-box").textContent = "尚未提交";
+      state.completed.delete(Number(panel.dataset.passage));
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const count = state.completed.size;
+      document.getElementById("progressText").textContent = `${count} / ${passageData.length}`;
+      document.getElementById("progressFill").style.width = `${count / passageData.length * 100}%`;
+    }
+
+    document.addEventListener("click", event => {
+      const tab = event.target.closest("[data-tab]");
+      if (tab) return switchPassage(Number(tab.dataset.tab));
+
+      const mode = event.target.closest("[data-mode]");
+      if (mode) {
+        document.querySelectorAll(".mode-button").forEach(button => button.classList.toggle("active", button === mode));
+        document.body.classList.toggle("test-mode", mode.dataset.mode === "test");
+        return;
+      }
+
+      const word = event.target.closest(".speak-word");
+      if (word) return speak(word.dataset.word, word);
+
+      const wordButton = event.target.closest("[data-speak]");
+      if (wordButton) return speak(wordButton.dataset.speak);
+
+      const playButton = event.target.closest(".play-passage");
+      if (playButton) return playCurrentPassage(playButton);
+
+      const stopButton = event.target.closest(".stop-audio");
+      if (stopButton) return stopSpeech();
+
+      const speedButton = event.target.closest(".speed-button");
+      if (speedButton) {
+        state.rate = Number(speedButton.dataset.rate);
+        document.querySelectorAll(".speed-button").forEach(button => button.classList.toggle("active", button.dataset.rate === speedButton.dataset.rate));
+        showToast(`语速：${speedButton.textContent}`);
+        return;
+      }
+
+      const gradeButton = event.target.closest(".grade-passage");
+      if (gradeButton) return gradePassage(gradeButton.closest(".passage-panel"));
+
+      const resetButton = event.target.closest(".reset-passage");
+      if (resetButton) return resetPassage(resetButton.closest(".passage-panel"));
+    });
+
+    document.addEventListener("change", event => {
+      if (!event.target.matches(".voice-select")) return;
+      state.voiceIndex = event.target.value;
+      document.querySelectorAll(".voice-select").forEach(select => { select.value = state.voiceIndex; });
+      stopSpeech();
+    });
+
+    buildApp();
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = populateVoices;
+    window.addEventListener("beforeunload", stopSpeech);
+  </script>
+</body>
+</html>
